@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_pagination.html" import render_pagination with context %}
+{% block title %}Статистика{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Статистика</h1>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><a class="nav-link {% if tab == 'log' %}active{% endif %}" href="{{ url_for('books.stats', tab='log') }}">Журнал действий пользователей</a></li>
+  <li class="nav-item"><a class="nav-link {% if tab == 'views' %}active{% endif %}" href="{{ url_for('books.stats', tab='views') }}">Статистика просмотра книг</a></li>
+</ul>
+
+{% if tab == 'views' %}
+  <form class="surface mb-3" method="get">
+    <input type="hidden" name="tab" value="views">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label" for="date_from">Дата от</label>
+        <input class="form-control" id="date_from" name="date_from" type="date" value="{{ request.args.get('date_from', '') }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="date_to">Дата до</label>
+        <input class="form-control" id="date_to" name="date_to" type="date" value="{{ request.args.get('date_to', '') }}">
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Применить</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('books.export_views_csv', date_from=request.args.get('date_from'), date_to=request.args.get('date_to')) }}">Экспорт в CSV</a>
+      </div>
+    </div>
+  </form>
+  <div class="table-responsive surface">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>№</th><th>Название книги</th><th>Количество просмотров</th></tr></thead>
+      <tbody>
+        {% for row in view_rows.items %}
+          <tr><td>{{ loop.index + (view_rows.page - 1) * view_rows.per_page }}</td><td>{{ row.title }}</td><td>{{ row.views_count }}</td></tr>
+        {% else %}
+          <tr><td colspan="3" class="text-center text-secondary py-4">Данных нет</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="mt-3">{{ render_pagination(view_rows) }}</div>
+{% else %}
+  <div class="mb-3"><a class="btn btn-outline-secondary" href="{{ url_for('books.export_log_csv') }}">Экспорт в CSV</a></div>
+  <div class="table-responsive surface">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>№</th><th>ФИО пользователя</th><th>Название книги</th><th>Дата и время просмотра</th></tr></thead>
+      <tbody>
+        {% for view in log_rows.items %}
+          <tr>
+            <td>{{ loop.index + (log_rows.page - 1) * log_rows.per_page }}</td>
+            <td>{{ view.user.full_name if view.user else 'Неаутентифицированный пользователь' }}</td>
+            <td>{{ view.book.title }}</td>
+            <td>{{ view.viewed_at.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="text-center text-secondary py-4">Данных нет</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="mt-3">{{ render_pagination(log_rows) }}</div>
+{% endif %}
+{% endblock %}

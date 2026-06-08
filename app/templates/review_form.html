@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Новая рецензия{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="h3">Рецензия на «{{ book.title }}»</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('books.view_book', book_id=book.id) }}">Назад</a>
+</div>
+<form class="surface" method="post">
+  <div class="mb-3">
+    <label class="form-label" for="rating">Оценка</label>
+    <select class="form-select" id="rating" name="rating" required>
+      {% for value, label in rating_labels.items() %}
+        <option value="{{ value }}" {% if value == selected_rating %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="text">Текст рецензии</label>
+    <textarea class="form-control markdown-editor" id="text" name="text" rows="8" required>{{ request.form.get('text', '') }}</textarea>
+  </div>
+  <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Сохранить</button>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.querySelectorAll(".markdown-editor").forEach((el) => new EasyMDE({ element: el, spellChecker: false }));
+</script>
+{% endblock %}

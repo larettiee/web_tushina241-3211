@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_book_form_macro.html" import book_form %}
+{% block title %}{{ 'Редактирование книги' if book else 'Добавление книги' }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="h3">{{ 'Редактирование книги' if book else 'Добавление книги' }}</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('books.index') }}">Назад</a>
+</div>
+<form method="post" enctype="multipart/form-data" class="surface">
+  {{ book_form(book, genres, selected_genres) }}
+  <div class="mt-4 d-flex gap-2">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Сохранить</button>
+    {% if book %}
+      <a class="btn btn-outline-secondary" href="{{ url_for('books.view_book', book_id=book.id) }}">Отмена</a>
+    {% else %}
+      <a class="btn btn-outline-secondary" href="{{ url_for('books.index') }}">Отмена</a>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.querySelectorAll(".markdown-editor").forEach((el) => new EasyMDE({ element: el, spellChecker: false }));
+</script>
+{% endblock %}
+

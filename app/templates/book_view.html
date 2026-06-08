@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="h3">{{ book.title }}</h1>
+  <div class="d-flex gap-2">
+    {% if current_user.is_authenticated and current_user.has_role('admin', 'moderator') %}
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('books.edit_book', book_id=book.id) }}"><i class="bi bi-pencil"></i> Редактировать</a>
+    {% endif %}
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('books.index') }}">К списку</a>
+  </div>
+</div>
+
+<section class="book-detail">
+  <div>
+    {% if book.cover %}
+      <img class="book-cover" src="{{ url_for('static', filename='uploads/covers/' ~ book.cover.filename) }}" alt="Обложка книги {{ book.title }}">
+    {% endif %}
+  </div>
+  <div class="surface">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Автор</dt><dd class="col-sm-9">{{ book.author }}</dd>
+      <dt class="col-sm-3">Год</dt><dd class="col-sm-9">{{ book.year }}</dd>
+      <dt class="col-sm-3">Издательство</dt><dd class="col-sm-9">{{ book.publisher }}</dd>
+      <dt class="col-sm-3">Объём</dt><dd class="col-sm-9">{{ book.pages }} стр.</dd>
+      <dt class="col-sm-3">Жанры</dt><dd class="col-sm-9">{{ book.genres | map(attribute='name') | join(', ') }}</dd>
+      <dt class="col-sm-3">Средняя оценка</dt><dd class="col-sm-9">{{ book.average_rating if book.average_rating is not none else 'нет' }}</dd>
+    </dl>
+    <hr>
+    <div class="markdown-body">{{ book.short_description | md | safe }}</div>
+  </div>
+</section>
+
+<section class="mt-5">
+  <div class="page-head">
+    <h2 class="h4">Рецензии</h2>
+    {% if current_user.is_authenticated and current_user.has_role('admin', 'moderator', 'user') and not user_review %}
+      <a class="btn btn-primary btn-sm" href="{{ url_for('books.add_review', book_id=book.id) }}"><i class="bi bi-plus-lg"></i> Написать рецензию</a>
+    {% endif %}
+  </div>
+
+  {% if user_review %}
+    <div class="surface mb-3">
+      <div class="small text-secondary mb-2">Ваша рецензия</div>
+      <div class="fw-semibold">{{ user_review.rating }} — {{ user_review.rating | rating_label }}</div>
+      <div class="markdown-body">{{ user_review.text | md | safe }}</div>
+    </div>
+  {% endif %}
+
+  <div class="vstack gap-3">
+    {% for review in reviews %}
+      <article class="surface">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+          <strong>{{ review.user.full_name }}</strong>
+          <span class="text-secondary">{{ review.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+        </div>
+        <div class="fw-semibold mt-2">{{ review.rating }} — {{ review.rating | rating_label }}</div>
+        <div class="markdown-body mt-2">{{ review.text | md | safe }}</div>
+      </article>
+    {% else %}
+      <div class="text-secondary">Рецензий пока нет.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

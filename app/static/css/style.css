@@ -1,0 +1,97 @@
+:root {
+  --surface-border: #d7dde5;
+  --ink-soft: #5d6875;
+}
+
+body {
+  background: #f6f7f9;
+  color: #17202a;
+}
+
+.navbar-brand {
+  letter-spacing: 0;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.surface {
+  background: #fff;
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.auth-panel {
+  max-width: 420px;
+  background: #fff;
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  padding: 1.25rem;
+}
+
+.actions {
+  min-width: 150px;
+}
+
+.book-detail {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.book-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--surface-border);
+  background: #fff;
+}
+
+.markdown-body > :last-child {
+  margin-bottom: 0;
+}
+
+.review-cell {
+  max-width: 520px;
+}
+
+.book-tile {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  min-height: 88px;
+  padding: 1rem;
+  color: inherit;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+}
+
+.book-tile:hover {
+  border-color: #7aa2d6;
+}
+
+@media (max-width: 767px) {
+  .page-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .book-detail {
+    grid-template-columns: 1fr;
+  }
+
+  .book-cover {
+    max-width: 260px;
+  }
+}
+
